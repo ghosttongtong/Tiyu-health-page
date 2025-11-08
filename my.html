@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 公共样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            font-size: 18px;
+            padding-bottom: 80px; /* 预留底部导航高度 */
+        }
+        .header {
+            background-color: #3DD8A0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        .header-title {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .header-btn {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .container {
+            margin: 70px 15px 0; /* 顶部预留导航高度 */
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        /* 底部导航 */
+        .tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            width: 50%; /* 两个选项平分宽度 */
+        }
+        .tab-item.active {
+            color: #2c7fb8;
+        }
+        .tab-icon {
+            font-size: 24px;
+        }
+
+        /* 我的页面特有样式 */
+        .user-info {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #e8f4f8;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #3DD8A0;
+            border: 3px solid #f0f7fc;
+        }
+        .user-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .user-id {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .user-tag {
+            display: inline-block;
+            background-color: #e8f4f8;
+            color: #3DD8A0;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        /* 健康数据摘要 */
+        .health-data-summary {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin: 20px 0;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+        }
+        .summary-item {
+            flex: 1;
+        }
+        .summary-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3DD8A0;
+        }
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 菜单列表 */
+        .menu-list {
+            list-style: none;
+        }
+        .menu-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .menu-item:hover {
+            background-color: #f9f9f9;
+        }
+        .menu-item i:first-child {
+            color: #3DD8A0;
+            margin-right: 10px;
+            width: 24px;
+        }
+        .menu-icon {
+            font-size: 20px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="header-title">我的</div>
+        <button class="header-btn">设置</button>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <!-- 用户信息卡片 -->
+        <div class="card">
+            <div class="user-info">
+                <div class="user-avatar"><i class="fas fa-user"></i></div>
+                <div class="user-name">陈叔 65岁</div>
+                <div class="user-id">ID: 12345678 | 注册时间: 2023-05-10</div>
+                <span class="user-tag">高血压管理中</span>
+            </div>
+
+            <!-- 健康数据摘要 -->
+            <div class="health-data-summary">
+                <div class="summary-item">
+                    <div class="summary-value">125/82</div>
+                    <div class="summary-label">血压(mmHg)</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">5.8</div>
+                    <div class="summary-label">血糖(mmol/L)</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value">68.5</div>
+                    <div class="summary-label">体重(kg)</div>
+                </div>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <button class="btn" style="flex: 1; background-color: #2c7fb8;" onclick="location.href='data.html'">
+                    <i class="fas fa-pencil-alt"></i> 记录数据
+                </button>
+                <button class="btn" style="flex: 1; background-color: #f8f9fa; color: #2c7fb8; border: 1px solid #2c7fb8;" onclick="location.href='assessment.html'">
+                    <i class="fas fa-check-circle"></i> 健康评估
+                </button>
+            </div>
+        </div>
+
+        <!-- 功能菜单卡片 -->
+        <div class="card">
+            <ul class="menu-list">
+                <li class="menu-item" onclick="location.href='exercise.html'">
+                    <span><i class="fas fa-running"></i> 我的运动记录</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+                <li class="menu-item">
+                    <span><i class="fas fa-medal"></i> 我的健康成就</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+                <li class="menu-item" onclick="location.href='resource.html'">
+                    <span><i class="fas fa-book"></i> 健康资源库</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+                <li class="menu-item" onclick="location.href='faq.html'">
+                    <span><i class="fas fa-question-circle"></i> 常见问题解答</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+                <li class="menu-item">
+                    <span><i class="fas fa-file-medical-alt"></i> 我的评估报告</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+                <li class="menu-item">
+                    <span><i class="fas fa-cog"></i> 系统设置</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+                <li class="menu-item">
+                    <span><i class="fas fa-info-circle"></i> 关于我们</span>
+                    <i class="fas fa-chevron-right menu-icon"></i>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 底部导航（只保留首页和我的） -->
+    <div class="tabbar">
+        <a href="index.html" class="tab-item">
+            <i class="fas fa-home tab-icon"></i>
+            <span>首页</span>
+        </a>
+        <a href="my.html" class="tab-item active">
+            <i class="fas fa-user tab-icon"></i>
+            <span>我的</span>
+        </a>
+    </div>
+
+    <script>
+        // 按钮点击效果
+        document.querySelectorAll('.menu-item, .header-btn').forEach(item => {
+            item.addEventListener('click', function() {
+                this.style.opacity = '0.7';
+                setTimeout(() => {
+                    this.style.opacity = '1';
+                }, 200);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康评估问卷</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 公共样式复用 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            font-size: 18px;
+            padding-bottom: 80px;
+        }
+        .header {
+            background-color: #3DD8A0;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        .header-title {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .container {
+            margin: 70px 15px 0;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .card-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #3DD8A0;
+        }
+        .btn {
+            background-color: #3DD8A0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #3DD8A0;
+            border: 1px solid #3DD8A0;
+        }
+        .tabbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* 评估页特有样式 */
+        .progress {
+            height: 8px;
+            background-color: #eee;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: #3DD8A0;
+            width: 37.5%; /* 第3题/共8题 */
+        }
+        .question-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .question {
+            font-size: 22px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .voice-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            cursor: pointer;
+            font-size: 24px;
+            color: #3DD8A0;
+        }
+        .option-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .option-btn {
+            width: 120px;
+            padding: 15px;
+            font-size: 18px;
+        }
+        .question-status {
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="header-title">健康评估问卷</div>
+        <button class="btn" style="width: auto; padding: 8px 15px; font-size: 16px;" onclick="location.href='data.html'">返回</button>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <div class="card">
+            <div class="progress">
+                <div class="progress-bar"></div>
+            </div>
+            <div class="question-container">
+                <!-- 音频按钮演示 -->
+                <div class="voice-btn" onclick="playVoice()">
+                    <i class="fas fa-volume-up"></i>
+                </div>
+                <div class="question">1. 您是否有早睡的习惯？</div>
+                <div class="option-group">
+                    <button class="btn option-btn" onclick="nextQuestion()">是</button>
+                    <button class="btn option-btn btn-secondary" onclick="nextQuestion()">否</button>
+                </div>
+            </div>
+            <p class="question-status">第3题 / 共8题</p>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="tabbar">
+        <a href="index.html" class="tab-item">
+            <i class="fas fa-home tab-icon"></i>
+            <span>首页</span>
+        </a>
+        
+        <a href="my.html" class="tab-item">
+            <i class="fas fa-user tab-icon"></i>
+            <span>我的</span>
+        </a>
+    </div>
+
+    <script>
+        // 语音播放演示
+        function playVoice() {
+            alert('正在播放潮汕话语音读题...（后续集成语音API）');
+        }
+
+        // 下一题演示
+        function nextQuestion() {
+            alert('已记录答案，跳转至下一题...');
+        }
+    </script>
+</body>
+</html>
