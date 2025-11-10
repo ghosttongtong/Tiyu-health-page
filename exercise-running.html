@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正在运动 - 潮汕健康操</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding-bottom: 120px; /* 底部按钮区高度 */
+        }
+        .header {
+            background-color: #3DD8A0;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        .header-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .container {
+            margin: 80px 15px 0; /* 顶部预留导航高度 */
+        }
+
+        /* 进度条区域 */
+        .progress-section {
+            text-align: center;
+            margin: 30px 0 40px;
+        }
+        .progress-ring {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .ring-bg {
+            fill: none;
+            stroke: #eee;
+            stroke-width: 15;
+        }
+        .ring-progress {
+            fill: none;
+            stroke: #3DD8A0;
+            stroke-width: 15;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 1s linear;
+        }
+        .time-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .time-remaining {
+            font-size: 40px;
+            font-weight: bold;
+            color: #3DD8A0;
+        }
+        .time-label {
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* 动作引导区域 */
+        .exercise-guide {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .step-title {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #3DD8A0;
+        }
+        .action-image {
+            width: 100%;
+            height: 220px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .action-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .action-desc {
+            font-size: 20px;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .voice-guide-btn {
+            background-color: #e8f4f8;
+            color: #3DD8A0;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 20px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+        .voice-guide-btn i {
+            margin-right: 10px;
+            font-size: 22px;
+        }
+
+        /* 状态提示区 */
+        .status-hint {
+            background-color: #e8f4f8;
+            color: #3DD8A0;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        /* 底部操作区 */
+        .control-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 20px 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+        }
+        .control-btn {
+            flex: 1;
+            height: 80px;
+            border-radius: 12px;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .emergency-btn {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .pause-btn {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .exit-btn {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        .control-btn i {
+            margin-right: 8px;
+            font-size: 24px;
+        }
+
+        /* 暂停弹窗（默认隐藏） */
+        .pause-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            width: 85%;
+            max-width: 400px;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .modal-title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .modal-desc {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .modal-btn {
+            width: 100%;
+            height: 60px;
+            border-radius: 8px;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        .resume-btn {
+            background-color: #3DD8A0;
+            color: white;
+        }
+        .end-btn {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <div class="header-title">工夫茶间隙操 - 正在运动</div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="container">
+        <!-- 进度条区域 -->
+        <div class="progress-section">
+            <div class="progress-ring">
+                <svg width="200" height="200">
+                    <circle class="ring-bg" cx="100" cy="100" r="85"></circle>
+                    <circle class="ring-progress" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="133.5"></circle>
+                    <!-- 534是圆周长(2×3.14×85)，进度25%时offset=534×0.75=400.5 → 剩余534-400.5=133.5 -->
+                </svg>
+                <div class="time-display">
+                    <div class="time-remaining">15:00</div>
+                    <div class="time-label">剩余时间</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 动作引导区域 -->
+        <div class="exercise-guide">
+            <div class="step-title">第2步：手臂环绕（共4步）</div>
+            <div class="action-image">
+                <img src="https://picsum.photos/600/400?random=1" alt="手臂环绕动作示范">
+            </div>
+            <div class="action-desc">
+                双手叉腰，缓慢转动肩膀，顺时针5圈，再逆时针5圈
+            </div>
+            <button class="voice-guide-btn" onclick="playVoice()">
+                <i class="fas fa-volume-up"></i> 潮汕话语音指导
+            </button>
+        </div>
+
+        <!-- 状态提示区 -->
+        <div class="status-hint">
+            <i class="fas fa-heartbeat"></i> 当前心率正常，继续保持这个节奏
+        </div>
+    </div>
+
+    <!-- 底部操作区 -->
+    <div class="control-bar">
+        <button class="control-btn emergency-btn" onclick="showEmergencyHint()">
+            <i class="fas fa-exclamation-triangle"></i> 不舒服
+        </button>
+        <button class="control-btn pause-btn" onclick="pauseExercise()">
+            <i class="fas fa-pause"></i> 暂停
+        </button>
+        <button class="control-btn exit-btn" onclick="exitExercise()">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </button>
+    </div>
+
+    <!-- 暂停弹窗 -->
+    <div class="pause-modal" id="pauseModal">
+        <div class="modal-content">
+            <div class="modal-title">运动已暂停</div>
+            <div class="modal-desc">可以休息一下，再继续运动哦~</div>
+            <button class="modal-btn resume-btn" onclick="resumeExercise()">继续运动</button>
+            <button class="modal-btn end-btn" onclick="endExercise()">结束运动</button>
+        </div>
+    </div>
+
+    <script>
+        // 倒计时功能（示例：15分钟）
+        let totalSeconds = 15 * 60;
+        let timer = setInterval(updateTimer, 1000);
+        let isPaused = false;
+
+        // 更新倒计时和进度条
+        function updateTimer() {
+            if (!isPaused && totalSeconds > 0) {
+                totalSeconds--;
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+                const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                document.querySelector('.time-remaining').textContent = timeStr;
+
+                // 更新环形进度条（总时长900秒）
+                const progress = 1 - (totalSeconds / 900);
+                const circumference = 2 * Math.PI * 85; // 534
+                const offset = circumference * (1 - progress);
+                document.querySelector('.ring-progress').style.strokeDashoffset = offset;
+
+                // 运动结束
+                if (totalSeconds === 0) {
+                    clearInterval(timer);
+                    alert('运动完成！您已成功完成今天的健康操，真棒！');
+                    location.href = 'exercise.html'; // 返回处方页
+                }
+            }
+        }
+
+        // 播放潮汕话语音指导
+        function playVoice() {
+            const actionDesc = "双手叉腰，缓慢转动肩膀，顺时针5圈，再逆时针5圈";
+            alert(`潮汕话语音：${actionDesc}`); // 实际项目替换为语音API
+        }
+
+        // 暂停运动
+        function pauseExercise() {
+            isPaused = true;
+            document.getElementById('pauseModal').style.display = 'flex';
+        }
+
+        // 继续运动
+        function resumeExercise() {
+            isPaused = false;
+            document.getElementById('pauseModal').style.display = 'none';
+        }
+
+        // 退出运动（确认弹窗）
+        function exitExercise() {
+            if (confirm('确定要退出运动吗？已完成的部分会记录哦~')) {
+                clearInterval(timer);
+                location.href = 'exercise.html'; // 返回处方页
+            }
+        }
+
+        // 结束运动（从暂停弹窗）
+        function endExercise() {
+            clearInterval(timer);
+            location.href = 'exercise.html'; // 返回处方页
+        }
+
+        // 身体不适提示
+        function showEmergencyHint() {
+            alert('请立即停止运动，坐下休息片刻。若症状持续，请联系家属或拨打120。');
+            pauseExercise();
+        }
+    </script>
+</body>
+</html>

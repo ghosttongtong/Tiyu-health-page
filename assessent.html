@@ -6,7 +6,7 @@
     <title>健康评估问卷</title>
     <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* 公共样式复用 */
+        /* 公共样式 */
         * {
             margin: 0;
             padding: 0;
@@ -35,6 +35,15 @@
         .header-title {
             font-size: 22px;
             font-weight: bold;
+        }
+        .header-btn {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
         }
         .container {
             margin: 70px 15px 0;
@@ -67,6 +76,7 @@
             color: #3DD8A0;
             border: 1px solid #3DD8A0;
         }
+        /* 底部导航（只保留首页和我的） */
         .tabbar {
             position: fixed;
             bottom: 0;
@@ -87,29 +97,47 @@
             color: #666;
             text-decoration: none;
             font-size: 14px;
+            width: 50%;
+        }
+        .tab-item.active {
+            color: #3DD8A0;
+        }
+        .tab-icon {
+            font-size: 24px;
         }
 
         /* 评估页特有样式 */
-        .progress {
+        /* 进度条 */
+        .progress-container {
+            margin: 20px 0;
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .progress-bar {
             height: 8px;
             background-color: #eee;
             border-radius: 4px;
-            margin: 20px 0;
             overflow: hidden;
         }
-        .progress-bar {
+        .progress-fill {
             height: 100%;
             background-color: #3DD8A0;
-            width: 37.5%; /* 第3题/共8题 */
+            transition: width 0.3s ease;
         }
+
+        /* 题目区域 */
         .question-container {
             text-align: center;
-            padding: 20px 0;
-        }
-        .question {
-            font-size: 22px;
-            margin-bottom: 30px;
-            line-height: 1.5;
+            padding: 15px 0 25px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .voice-btn {
             background-color: #f8f9fa;
@@ -123,23 +151,66 @@
             margin: 0 auto 20px;
             cursor: pointer;
             font-size: 24px;
-            color: #3DD8A0;
+            color: #2c7fb8;
+        }
+        .question {
+            font-size: 22px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding: 0 10px;
         }
         .option-group {
             display: flex;
-            gap: 20px;
+            gap: 15px;
             justify-content: center;
+            margin-bottom: 10px;
         }
         .option-btn {
-            width: 120px;
-            padding: 15px;
+            flex: 1;
+            max-width: 150px;
+            padding: 15px 10px;
             font-size: 18px;
         }
-        .question-status {
+
+        /* 结果页样式 */
+        .result-container {
             text-align: center;
-            font-size: 16px;
+            padding: 20px 0;
+            display: none; /* 默认隐藏结果，答题完成后显示 */
+        }
+        .result-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .result-level {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .result-desc {
+            font-size: 18px;
             color: #666;
-            margin-top: 20px;
+            line-height: 1.6;
+            margin: 15px 0 25px;
+            padding: 0 10px;
+        }
+        .prescription-btn {
+            background-color: #3DD8A0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
         }
     </style>
 </head>
@@ -147,27 +218,54 @@
     <!-- 顶部导航 -->
     <div class="header">
         <div class="header-title">健康评估问卷</div>
-        <button class="btn" style="width: auto; padding: 8px 15px; font-size: 16px;" onclick="location.href='data.html'">返回</button>
+        <button class="header-btn" onclick="location.href='data.html'">返回</button>
     </div>
 
     <!-- 主内容区 -->
     <div class="container">
         <div class="card">
-            <div class="progress">
-                <div class="progress-bar"></div>
+            <!-- 进度条 -->
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span>答题进度</span>
+                    <span id="progressNum">1/8</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 12.5%;"></div>
+                </div>
             </div>
-            <div class="question-container">
-                <!-- 音频按钮演示 -->
+
+            <!-- 题目容器 -->
+            <div class="question-container" id="questionContainer">
+                <!-- 音频按钮 -->
                 <div class="voice-btn" onclick="playVoice()">
                     <i class="fas fa-volume-up"></i>
                 </div>
-                <div class="question">1. 您是否有早睡的习惯？</div>
+                <!-- 题目文本 -->
+                <div class="question" id="questionText">1. 您平时是否有规律运动的习惯？（每周≥3次，每次≥30分钟）</div>
+                <!-- 选项按钮 -->
                 <div class="option-group">
-                    <button class="btn option-btn" onclick="nextQuestion()">是</button>
-                    <button class="btn option-btn btn-secondary" onclick="nextQuestion()">否</button>
+                    <button class="btn option-btn" onclick="selectAnswer(1)">是</button>
+                    <button class="btn option-btn btn-secondary" onclick="selectAnswer(0)">否</button>
                 </div>
             </div>
-            <p class="question-status">第3题 / 共8题</p>
+
+            <!-- 结果容器（默认隐藏） -->
+            <div class="result-container" id="resultContainer">
+                <div class="result-icon" id="resultIcon" style="background-color: #e8f4f8; color: #2c7fb8;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="result-level" id="resultLevel">低风险</div>
+                <div class="result-desc" id="resultDesc">
+                    您的健康状况良好，日常运动习惯较规律，血压血糖控制稳定。建议保持现有生活方式，每周进行3-5次中等强度运动。
+                </div>
+                <button class="prescription-btn" onclick="location.href='exercise.html'">
+                    <i class="fas fa-running"></i> 查看我的运动处方
+                </button>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;" onclick="restartAssessment()">
+                    重新评估
+                </button>
+            </div>
         </div>
     </div>
 
@@ -177,7 +275,6 @@
             <i class="fas fa-home tab-icon"></i>
             <span>首页</span>
         </a>
-        
         <a href="my.html" class="tab-item">
             <i class="fas fa-user tab-icon"></i>
             <span>我的</span>
@@ -185,14 +282,106 @@
     </div>
 
     <script>
-        // 语音播放演示
+        // 题目数据（可根据实际需求扩展）
+        const questions = [
+            "1. 您平时是否有规律运动的习惯？（每周≥3次，每次≥30分钟）",
+            "2. 您是否有高血压病史？",
+            "3. 您的空腹血糖是否≥7.0 mmol/L？",
+            "4. 您是否经常食用高盐食物（如腌制品、咸鱼）？",
+            "5. 您的体重指数（BMI）是否≥24？",
+            "6. 您是否有吸烟或饮酒的习惯？",
+            "7. 您是否每天能保证7-8小时睡眠？",
+            "8. 您近半年内是否有过头晕、胸痛等不适症状？"
+        ];
+
+        // 当前题目索引（从0开始）
+        let currentQuestionIndex = 0;
+        // 存储用户答案（1=是，0=否）
+        let answers = [];
+
+        // 播放语音（模拟）
         function playVoice() {
-            alert('正在播放潮汕话语音读题...（后续集成语音API）');
+            const question = questions[currentQuestionIndex];
+            alert(`正在播放潮汕话语音：${question}`);
         }
 
-        // 下一题演示
-        function nextQuestion() {
-            alert('已记录答案，跳转至下一题...');
+        // 选择答案并进入下一题
+        function selectAnswer(answer) {
+            // 保存当前答案
+            answers.push(answer);
+            // 进入下一题
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < questions.length) {
+                // 更新题目和进度
+                updateQuestion();
+            } else {
+                // 所有题目完成，显示结果
+                showResult();
+            }
+        }
+
+        // 更新题目内容和进度条
+        function updateQuestion() {
+            const questionEl = document.getElementById('questionText');
+            const progressNumEl = document.getElementById('progressNum');
+            const progressFillEl = document.getElementById('progressFill');
+            
+            // 更新题目文本
+            questionEl.textContent = questions[currentQuestionIndex];
+            // 更新进度
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressNumEl.textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+            progressFillEl.style.width = `${progressPercent}%`;
+        }
+
+        // 显示评估结果（简单等级划分，可根据公式修改）
+        function showResult() {
+            // 简单评分逻辑：统计"是"的数量（可替换为你的公式）
+            const yesCount = answers.filter(ans => ans === 1).length;
+            let level, desc, iconClass, iconColor;
+
+            // 等级划分（可自定义）
+            if (yesCount <= 2) {
+                level = "低风险";
+                desc = "您的健康状况良好，日常运动习惯较规律，血压血糖控制稳定。建议保持现有生活方式，每周进行3-5次中等强度运动。";
+                iconClass = "fas fa-check-circle";
+                iconColor = "#e8f4f8; color: #2c7fb8;";
+            } else if (yesCount <= 5) {
+                level = "中风险";
+                desc = "您存在部分健康风险因素，建议调整生活习惯：减少高盐食物摄入，保持规律作息，每周进行3次轻度运动（如散步、太极），定期监测血压血糖。";
+                iconClass = "fas fa-exclamation-circle";
+                iconColor = "#fff3cd; color: #856404;";
+            } else {
+                level = "高风险";
+                desc = "您存在较多健康风险因素，建议尽快咨询医生，制定个性化健康方案。运动以低强度为主（如坐姿拉伸），避免剧烈活动，严格控制饮食并定期复查。";
+                iconClass = "fas fa-exclamation-triangle";
+                iconColor = "#f8d7da; color: #721c24;";
+            }
+
+            // 更新结果UI
+            document.getElementById('resultLevel').textContent = level;
+            document.getElementById('resultDesc').textContent = desc;
+            document.getElementById('resultIcon').style = `background-color: ${iconColor}`;
+            document.getElementById('resultIcon').innerHTML = `<i class="${iconClass}"></i>`;
+
+            // 隐藏题目，显示结果
+            document.getElementById('questionContainer').style.display = "none";
+            document.getElementById('resultContainer').style.display = "block";
+        }
+
+        // 重新评估
+        function restartAssessment() {
+            currentQuestionIndex = 0;
+            answers = [];
+            // 重置进度
+            document.getElementById('progressNum').textContent = "1/8";
+            document.getElementById('progressFill').style.width = "12.5%";
+            // 显示题目，隐藏结果
+            document.getElementById('questionContainer').style.display = "flex";
+            document.getElementById('resultContainer').style.display = "none";
+            // 更新第一题
+            document.getElementById('questionText').textContent = questions[0];
         }
     </script>
 </body>
